@@ -5271,7 +5271,9 @@
       '.brand-text { min-width: 0; }',
       '.brand-title { font-size: 13px; font-weight: 650; letter-spacing: .15px; color: #effaff; line-height: 1.25; white-space: nowrap; }',
       '.brand-sub { display: block; max-width: 235px; margin-top: 1px; color: #7f9daf; font: 9.5px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '.top-actions { display: flex; align-items: center; gap: 4px; flex: none; }',
+      '.top-actions { display: flex; align-items: center; gap: 2px; flex: none; }',
+      '.top-actions .tool { padding: 0 8px; background: transparent; border-color: transparent; color: var(--muted); }',
+      '.top-actions .tool:hover { background: var(--hover); border-color: var(--line); color: var(--strong); }',
       '.tool { height: 27px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid rgba(137,190,217,.18); border-radius: 6px;',
       '  background: rgba(255,255,255,.045); color: #bdd4e2; cursor: pointer; font: 10.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; white-space: nowrap; transition: background .12s,border-color .12s,color .12s; }',
       '.tool:hover { background: rgba(70,174,198,.16); border-color: rgba(132,225,218,.45); color: #f0ffff; }',
@@ -5621,11 +5623,14 @@
 .lab-body button:hover:not(:disabled) { color:var(--accent); background:var(--tint); }
 .tree-row .edit-check { flex:none; width:14px; height:14px; border:1px solid var(--muted); background:var(--well); color:var(--strong); padding:0; line-height:12px; font-size:11px; border-radius:4px; cursor:pointer; }
 .tree-row .edit-check[aria-pressed=true],.lab-body button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
-#themeEditor { flex:none; padding:10px; border-bottom:1px solid var(--line); background:var(--raised); font-size:11px; }
+#themeEditor { flex:none; padding:10px; border:1px solid var(--line); border-radius:6px; background:var(--raised); font-size:11px; }
 #themeEditor label { display:flex; align-items:center; gap:5px; padding-right:6px; }
 #themeEditor input { width:32px; height:26px; border:1px solid var(--line); border-radius:6px; cursor:pointer; padding:2px; background:var(--well); }
 #themeEditor button { min-height:25px; }
-#themeSelect { width:78px; }
+#themeSelect { width:160px; max-width:55%; }
+.settings-form .shift-state { min-width:26px; padding:1px 6px; border:1px solid var(--line); border-radius:4px; background:var(--well); color:var(--muted); font:10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; text-align:center; }
+.settings-form #shiftBtn { display:inline-flex; align-items:center; gap:6px; }
+.settings-form #shiftBtn.active { border-color:var(--accent); color:var(--accent); background:var(--tint); }
 #helpDialog { pointer-events:auto; width:min(490px,94vw); max-height:85vh; padding:0; margin:auto; background:var(--base); color:var(--text); border:1px solid var(--line); border-radius:5px; box-shadow:0 12px 46px var(--shadow); font:13px/1.6 -apple-system,"PingFang SC",sans-serif; overscroll-behavior:contain; }
 #helpDialog::backdrop { background:#0007; }
 #helpDialog header { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; padding:9px 15px; background:var(--raised); border-bottom:1px solid var(--line); }
@@ -5646,7 +5651,7 @@
 .panel .tool,.panel .op-btn { font-size:11.5px; height:27px; }
 .panel .tool:not(.active),.panel .op-btn:not(.active,.on,.warn,.has-diff) { background:transparent; border-color:transparent; color:var(--text); }
 .panel .tool:not(.active):hover,.panel .op-btn:not(.active,.warn):enabled:hover { background:var(--hover); color:var(--strong); }
-.panel #themeSelect { background:var(--input,var(--well)); width:85px; border-color:var(--line); }
+.panel #themeSelect { background:var(--input,var(--well)); width:160px; max-width:55%; border-color:var(--line); }
 .panel .lab-nav { padding:0; gap:0; }
 .panel .lab-nav .ghost { display:flex; align-items:center; justify-content:center; gap:7px; height:36px; border:0; border-right:1px solid var(--line); border-radius:0; font-size:12px; }
 .panel .lab-nav .ghost[aria-pressed=true] { background:var(--base); color:var(--strong); box-shadow:inset 0 2px var(--focus,var(--accent)); font-weight:500; }
@@ -5807,13 +5812,10 @@
       '      <button type="button" class="tool" id="statsToggle" aria-expanded="true" title="展开或收起统计信息">统计 ▾</button>',
       '      <button type="button" class="tool" id="paletteBtn" title="搜索并执行命令 (Ctrl/⌘+Shift+P)">命令</button>',
       '      <button type="button" class="tool" id="settingsBtn" aria-haspopup="dialog" title="界面、快捷键与报告设置">设置</button>',
-      '      <select class="tool theme-select" id="themeSelect" title="切换主题或自定义配色" aria-label="界面主题"></select>',
-      '      <button type="button" class="tool" id="shiftBtn" aria-pressed="false" title="将游戏内容向右移动，避开左侧面板（再次点击恢复）">游戏右移 <span class="shift-state" id="shiftState">关</span></button>',
       '      <button type="button" class="tool" id="helpBtn" aria-haspopup="dialog" title="快捷键与使用帮助 (?)">帮助</button>',
       '      <button type="button" class="tool square" id="hideBtn" aria-label="隐藏面板" title="隐藏面板 (F8)">×</button>',
       '    </div>',
       '  </header>',
-      '  <section id="themeEditor" hidden aria-label="自定义主题"></section>',
       '  <nav class="lab-nav" id="labNav" aria-label="工作区"></nav>',
       '  <section class="metrics">',
       '    <div class="metric" id="metricTotal"><span class="metric-label">总节点</span><span class="metric-value" id="mTotal">—</span></div>',
@@ -5956,8 +5958,11 @@
       '    <div class="asset-dialog" role="dialog" aria-modal="true" aria-label="设置">',
       '      <div class="asset-head"><div class="asset-head-text"><div class="asset-title">设置</div><div class="asset-meta">偏好会自动保存到当前站点</div></div><button type="button" class="ghost" id="settingsCloseBtn">关闭</button></div>',
       '      <div class="modal-body"><div class="settings-form" id="settingsForm">',
+      '        <label><span>界面主题<small class="hint">（内置配色或自定义）</small></span><select id="themeSelect" title="切换主题或自定义配色" aria-label="界面主题"></select></label>',
+      '        <div id="themeEditor" hidden aria-label="自定义主题"></div>',
       '        <label><span>界面语言<small class="hint">（中文 / English）</small></span><select id="settingLanguage"><option value="zh">中文</option><option value="en">English</option></select></label>',
       '        <label><span>面板停靠<small class="hint">（同来源页面生效）</small></span><select id="settingDock"><option value="left">左侧</option><option value="right">右侧</option></select></label>',
+      '        <label><span>游戏避让面板<small class="hint">（向面板反方向移动游戏画面，避开工作台）</small></span><button type="button" class="ghost" id="shiftBtn" aria-pressed="false" title="开启后游戏画面避开工作台，再次点击恢复">避让面板 <span class="shift-state" id="shiftState">关</span></button></label>',
       '        <label><span>收起节点树<small class="hint">（专注属性编辑时更省空间）</small></span><input type="checkbox" id="settingTreeCollapsed"></label>',
       '        <label><span>快捷键作用域<small class="hint">（全局=离开输入框也响应；面板内=仅焦点在面板时）</small></span><select id="settingHotkeyMode"><option value="global">全局</option><option value="panel">面板内</option></select></label>',
       '        <label><span>网页端右键菜单<small class="hint">（在游戏画面右键：选中、拾取、定位、隐藏等）</small></span><input type="checkbox" id="settingContextMenu"></label>',
@@ -6113,7 +6118,7 @@
       els.shiftBtn.classList.toggle('active', on);
       els.shiftBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (els.shiftState) els.shiftState.textContent = on ? '开' : '关';
-      els.shiftBtn.title = on ? '已开启：游戏内容向右移动以避开面板，再次点击恢复' : '将游戏内容向右移动，避开左侧面板（再次点击恢复）';
+      els.shiftBtn.title = on ? '已开启：游戏画面避开工作台，再次点击恢复' : '开启后游戏画面避开工作台，再次点击恢复';
     }
     updateShiftUi();
     els.shiftBtn.addEventListener('click', function () {
@@ -6121,7 +6126,8 @@
       try { global.localStorage.setItem('__ccInspector.shiftGame', state.shiftGame ? '1' : '0'); } catch (e) {}
       updateShiftUi();
       syncGameShift();
-      setStatus(state.shiftGame ? '已开启游戏右移，页面内容避开左侧面板' : '已关闭游戏右移，页面内容已恢复', 'ok');
+      var side = state.settings && state.settings.dock === 'right' ? '向左' : '向右';
+      setStatus(state.shiftGame ? '已开启游戏避让：页面内容' + side + '移动以避开工作台' : '已关闭游戏避让，页面内容已恢复', 'ok');
     });
     els.dcToggle.addEventListener('click', function () {
       state.showNodeDC = !state.showNodeDC;
