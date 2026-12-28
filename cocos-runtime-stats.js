@@ -507,7 +507,7 @@
   state.mode = null;
   state.selected = null;
   state.showNodeDC = false;
-  state.shiftGame = false;
+  state.shiftGame = true;
   state.shiftX = 0;
   state.pickCycle = null;
   state.treeDrag = null;
@@ -6330,7 +6330,7 @@
       if (savedW > 0) state.panelWidth = savedW;
       var savedT = Number(global.localStorage.getItem('__ccInspector.treeWidth'));
       if (savedT > 0) state.treeWidth = savedT;
-      state.shiftGame = global.localStorage.getItem('__ccInspector.shiftGame') === '1';
+      state.shiftGame = global.localStorage.getItem('__ccInspector.shiftGame') !== '0';
     } catch (e) {}
     applyPanelWidth(state.panelWidth);
     updateShiftUi();
