@@ -5,8 +5,10 @@
   var STORAGE_KEY = 'enabledOrigins';
   var tabId = null;
   var tabOrigin = null;
+  var tabUrl = '';
   var pageState = null;
   var autoEnabled = false;
+  var enabledOrigins = {};
   var els = {
     dot: document.getElementById('statusDot'),
     engine: document.getElementById('engineLabel'),
@@ -17,12 +19,34 @@
     hideBtn: document.getElementById('hideBtn'),
     message: document.getElementById('message'),
     autoLabel: document.getElementById('autoLabel'),
-    autoToggle: document.getElementById('autoToggle')
+    autoToggle: document.getElementById('autoToggle'),
+    diagList: document.getElementById('diagList'),
+    diagSummary: document.getElementById('diagSummary'),
+    copyDiagBtn: document.getElementById('copyDiagBtn'),
+    bindBtn: document.getElementById('bindBtn'),
+    allowList: document.getElementById('allowList'),
+    allowCount: document.getElementById('allowCount')
   };
 
   function setMessage(text, cls) {
     els.message.textContent = text || '';
     els.message.className = 'message' + (cls ? ' ' + cls : '');
+  }
+
+  function copyText(text, okText) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { setMessage(okText, 'ok'); })
+        .catch(function () { fallbackCopy(text, okText); });
+    }
+    fallbackCopy(text, okText);
+  }
+  function fallbackCopy(text, okText) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      setMessage(okText, 'ok');
+    } catch (e) { setMessage('复制失败，请手动选择文本复制。', 'err'); }
   }
 
   // Chrome serializes this function into the page's MAIN world. No popup closures here.
@@ -99,6 +123,7 @@
     else delete enabled[tabOrigin];
     await chrome.storage.local.set({ enabledOrigins: enabled });
     autoEnabled = wanted;
+    enabledOrigins = enabled;
   }
 
   function begin(text) {
@@ -121,6 +146,9 @@
       els.scene.textContent = '无法访问当前标签页';
       els.hint.textContent = '请打开游戏预览或 Web 构建页面';
       els.showBtn.disabled = els.hideBtn.disabled = els.autoToggle.disabled = true;
+      renderDiagnostics();
+      renderAllowList();
+      try { if (tabId != null) chrome.action.setBadgeText({ tabId: tabId, text: '' }); } catch (e) {}
       return;
     }
     var outdated = s.injected && s.version !== CURRENT_VERSION;
@@ -142,6 +170,89 @@
       els.hint.textContent = s.hasCC ? '可开启工作台查看节点与属性' : '可提前开启工作台，等待游戏加载';
       els.showBtn.textContent = s.hasCC ? '开启工作台' : '提前开启工作台';
     }
+    renderDiagnostics();
+    renderAllowList();
+    try {
+      if (tabId != null) {
+        chrome.action.setBadgeText({ tabId: tabId, text: s && s.visible ? 'ON' : '' });
+        chrome.action.setBadgeBackgroundColor({ tabId: tabId, color: '#0e7490' });
+      }
+    } catch (e) {}
+  }
+
+  function diagnosticItems() {
+    var s = pageState, items = [];
+    var page = tabUrl || '';
+    try { var u = new URL(tabUrl); page = u.protocol === 'file:' ? '本地文件' : u.host + u.pathname; } catch (e) {}
+    if (page) items.push({ status: 'ok', text: '当前页面：' + page });
+    if (!s) { items.push({ status: 'err', text: '无法读取当前页面，请确认页面允许扩展注入。' }); return items; }
+    if (s.hasCC) items.push({ status: 'ok', text: '已检测到 Cocos 引擎：Creator ' + (s.engine || '未知版本') });
+    else items.push({ status: 'warn', text: '尚未检测到 Cocos 引擎：请等游戏加载完成，或确认 3.x 已绑定 cc 模块。' });
+    if (s.sceneName) items.push({ status: 'ok', text: '场景：' + s.sceneName });
+    if (!s.injected) items.push({ status: 'muted', text: '工作台尚未注入，可点击“开启工作台”。' });
+    else if (s.version !== CURRENT_VERSION) items.push({ status: 'warn', text: '工作台 v' + s.version + ' 较旧，点击“更新并开启”。' });
+    else items.push({ status: 'ok', text: '工作台 v' + s.version + ' 已注入' + (s.visible ? '并显示' : '，当前已隐藏') });
+    if (s.hasCC && s.injected && s.version === CURRENT_VERSION && !s.visible) items.push({ status: 'muted', text: '可点“显示工作台”，或在游戏页按 F8。' });
+    if (!s.hasCC && s.injected) items.push({ status: 'warn', text: '若 3.x 项目未暴露引擎，请复制下方绑定代码到游戏代码中。' });
+    if (tabOrigin === 'file://') items.push({ status: 'muted', text: '本地文件页需在扩展详情中开启“允许访问文件网址”。' });
+    return items;
+  }
+  function diagnosticText() {
+    return diagnosticItems().map(function (it) {
+      return (it.status === 'ok' ? '[正常] ' : it.status === 'warn' ? '[注意] ' : it.status === 'err' ? '[错误] ' : '[提示] ') + it.text;
+    }).join('\n');
+  }
+  function renderDiagnostics() {
+    if (!els.diagList) return;
+    els.diagList.textContent = '';
+    var items = diagnosticItems(), marks = { ok: '✓', warn: '!', err: '✕', muted: '·' }, okCount = 0;
+    items.forEach(function (it) {
+      if (it.status === 'ok') okCount++;
+      var line = document.createElement('div');
+      line.className = 'diag-line ' + it.status;
+      var mark = document.createElement('span'); mark.className = 'diag-mark'; mark.textContent = marks[it.status] || '·';
+      var text = document.createElement('span'); text.textContent = it.text;
+      line.appendChild(mark); line.appendChild(text); els.diagList.appendChild(line);
+    });
+    els.diagSummary.textContent = okCount + ' / ' + items.length + ' 项正常';
+  }
+
+  function renderAllowList() {
+    if (!els.allowList) return;
+    els.allowList.textContent = '';
+    var origins = Object.keys(enabledOrigins).filter(function (o) { return !!enabledOrigins[o]; }).sort();
+    els.allowCount.textContent = origins.length ? origins.length + ' 个' : '空';
+    if (!origins.length) {
+      var empty = document.createElement('div'); empty.className = 'allow-empty';
+      empty.textContent = '暂无。开启工作台并勾选自动开启后，会记住当前页面来源。';
+      els.allowList.appendChild(empty);
+      return;
+    }
+    origins.forEach(function (origin) {
+      var item = document.createElement('div'); item.className = 'allow-item';
+      var label = document.createElement('span'); label.className = 'allow-origin'; label.textContent = origin; label.title = origin;
+      var del = document.createElement('button'); del.type = 'button'; del.textContent = '移除';
+      del.title = '取消该来源的自动开启';
+      del.addEventListener('click', async function () {
+        var next = Object.assign({}, enabledOrigins); delete next[origin];
+        await chrome.storage.local.set({ enabledOrigins: next });
+        enabledOrigins = next;
+        if (origin === tabOrigin) autoEnabled = false;
+        if (els.autoToggle) els.autoToggle.checked = autoEnabled;
+        setMessage('已移除自动开启来源：' + origin, 'ok');
+        renderAllowList();
+      });
+      item.appendChild(label); item.appendChild(del); els.allowList.appendChild(item);
+    });
+    var clear = document.createElement('button'); clear.type = 'button'; clear.className = 'mini'; clear.textContent = '清空全部';
+    clear.addEventListener('click', async function () {
+      await chrome.storage.local.set({ enabledOrigins: {} });
+      enabledOrigins = {}; autoEnabled = false;
+      if (els.autoToggle) els.autoToggle.checked = false;
+      setMessage('已清空自动开启白名单。', 'ok');
+      renderAllowList();
+    });
+    els.allowList.appendChild(clear);
   }
 
   function showError(e) {
@@ -198,12 +309,14 @@
       var tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tabs || !tabs[0] || typeof tabs[0].id !== 'number') throw new Error('没有找到当前标签页');
       tabId = tabs[0].id;
+      tabUrl = tabs[0].url || '';
       tabOrigin = originOfUrl(tabs[0].url);
       if (!tabOrigin) throw new Error('浏览器内部页面不支持注入。');
       await refreshState();
       setMessage(pageState.visible && !pageState.hasCC && pageState.version === CURRENT_VERSION ? bindingHint() : '');
       try {
-        autoEnabled = !!(await readEnabledOrigins())[tabOrigin];
+        enabledOrigins = await readEnabledOrigins();
+        autoEnabled = !!enabledOrigins[tabOrigin];
       } catch (e) {
         setMessage('读取自动开启设置失败，仍可手动开启。', 'err');
       }
@@ -221,5 +334,7 @@
   els.showBtn.addEventListener('click', function () { changeOverlay(true, false); });
   els.hideBtn.addEventListener('click', function () { changeOverlay(false, false); });
   els.retry.addEventListener('click', init);
+  els.copyDiagBtn.addEventListener('click', function () { copyText(diagnosticText(), '已复制自检信息'); });
+  els.bindBtn.addEventListener('click', function () { copyText('window.CCStats.bindEngine(cc);', '已复制 3.x 绑定代码'); });
   init();
 })();

@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Cocos Runtime Inspector",
-  "version": "3.5.0",
+  "version": "3.6.1",
   "description": "在浏览器中调试 Cocos Creator 2.4.x 与 3.x 游戏：查看节点树和运行时统计、编辑属性、拾取画面节点、对比快照。",
   "minimum_chrome_version": "102",
   "permissions": [
     "activeTab",
+    "contextMenus",
     "scripting",
     "storage",
     "tabs"
