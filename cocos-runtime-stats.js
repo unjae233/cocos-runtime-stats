@@ -6014,9 +6014,9 @@
     statsToggle.addEventListener('click', function () {
       var show = statsToggle.getAttribute('aria-expanded') !== 'true';
       showMetrics(show);
-      try { global.localStorage.setItem('__ccInspector.metrics', String(show)); } catch (e) {}
+      try { global.localStorage.setItem('__ccInspector.metrics.v2', show ? '1' : '0'); } catch (e) {}
     });
-    try { if (global.localStorage.getItem('__ccInspector.metrics') === 'false') showMetrics(false); } catch (e) {}
+    try { if (global.localStorage.getItem('__ccInspector.metrics.v2') === '0') showMetrics(false); } catch (e) {}
     setupThemes(ui, themeSelect, q('#themeEditor'));
 
     var els = {
