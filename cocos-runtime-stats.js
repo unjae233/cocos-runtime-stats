@@ -18,7 +18,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '3.6.1';
+  var VERSION = '3.6.2';
   var existing = global.__ccRuntimeStats;
   if (existing && existing.version === VERSION) {
     existing.show();
@@ -1877,7 +1877,7 @@
       selected: state.selected && editLive(state.selected) ? nodePath(state.selected) : '',
       expanded: expanded,
       panelWidth: state.panelWidth, treeWidth: state.treeWidth,
-      labPage: state.labPage || '', search: state.search || '',
+      search: state.search || '',
       onlyFav: !!state.treeOnlyFav, onlyLocked: !!state.treeOnlyLocked, onlyModified: !!state.onlyModified,
       diffFilter: state.diffFilter || 'all', diffSearch: state.diffSearch || '',
       stars: workspacePaths(editStars), locks: workspacePaths(editLocks),
@@ -1946,8 +1946,9 @@
       var selected = data.selected ? findNode(data.selected) : null;
       if (selected && editLive(selected)) { state.selected = selected; revealNode(selected); }
       state.treeSig = '';
-      state.labPage = data.labPage || '';
-      if (typeof openLab === 'function' && state.el && state.el.labContent) openLab(state.labPage);
+      // 页签是临时视图状态：刷新或恢复工作区时默认回到“场景”，不继承上次的编辑页签。
+      state.labPage = '';
+      if (typeof openLab === 'function' && state.el && state.el.labBody) openLab('');
       renderTree(true, true);
       if (state.selected) renderDetail(true);
     } finally { state.restoringWorkspace = false; }
